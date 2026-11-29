@@ -123,8 +123,41 @@ func connectDB() {
 	}
 }
 
+func beginProducts() {
+	var count int64
+	err := db.Model(&Product{}).Count(&count).Error
+	if err != nil {
+		log.Fatal("Ошибка подсчета товаров", err)
+	}
+	log.Println("Количество товаров в базе:", count)
+	if count == 0 {
+		product1 := Product{
+			Name:     "Футболка белая",
+			Category: "Футболки",
+			Price:    600,
+			Size:     "M",
+			Quantity: 2000,
+		}
+		product2 := Product{
+			Name:     "Джинсы серые",
+			Category: "Джинсы",
+			Price:    2000,
+			Size:     "M",
+			Quantity: 2500,
+		}
+		initialProducts := []Product{product1, product2}
+		result := db.Create(&initialProducts)
+		err = result.Error
+		if err != nil {
+			log.Fatal("Ошибка добавления товаров:", err)
+		} else {
+			log.Println("Начальные товары добавлены")
+		}
+	}
+}
 func main() {
 	connectDB()
+	beginProducts()
 
 	product1 := Product{
 		ID:       1,
