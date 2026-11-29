@@ -115,6 +115,12 @@ func connectDB() {
 	} else {
 		log.Println("База данных подключена")
 	}
+	err = db.AutoMigrate(&Product{})
+	if err != nil {
+		log.Fatal("Ошибка создания таблицы", err)
+	} else {
+		log.Println("Таблица товаров создана или обновлена")
+	}
 }
 
 func main() {
