@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"net/http"
@@ -18,6 +19,8 @@ type Product struct {
 	Size     string
 	Quantity int
 }
+
+var products []Product
 
 type User struct {
 	ID    int
@@ -63,25 +66,6 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func productsHandler(w http.ResponseWriter, r *http.Request) {
-	product1 := Product{
-		ID:       1,
-		Name:     "Футболка белая",
-		Category: "Футболки",
-		Price:    2000,
-		Size:     "M",
-		Quantity: 2000,
-	}
-
-	product2 := Product{
-		ID:       2,
-		Name:     "Джинсы серые",
-		Category: "Джинсы",
-		Price:    600,
-		Size:     "M",
-		Quantity: 2500,
-	}
-	products := []Product{product1, product2}
-
 	tmpl, err := template.ParseFiles("templates/products.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
@@ -143,6 +127,15 @@ func main() {
 	product1.changePrice(800)
 
 	product2.changeQuantity(1500)
+
+	products = []Product{product1, product2}
+
+	data, err := json.Marshal(products)
+	if err != nil {
+		fmt.Println("Ошибка", err)
+		return
+	}
+	fmt.Println(string(data))
 
 	fmt.Println("Новая цена футболки:", product1.Price)
 
