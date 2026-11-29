@@ -148,4 +148,17 @@ func EditProductHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	models.PrintInfo(product)
+
+	tmpl, err := template.ParseFiles("templates/edit.html")
+	if err != nil {
+		log.Println("Ошибка загрузки страницы", err)
+		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+		return
+	}
+
+	err = tmpl.Execute(w, product)
+	if err != nil {
+		log.Println("Ошибка выполнения шаблона:", err)
+		return
+	}
 }

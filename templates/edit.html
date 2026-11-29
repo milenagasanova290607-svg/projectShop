@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование товара</title>
+</head>
+<body>
+    <h1>Редактирование товара</h1>
+
+    <form action="/admin/products/update" method="POST">
+
+        <input type="hidden" name="id" value="{{.ID}}">
+
+        <div>
+            <label for="name">Название товара:</label>
+            <input type="text" id="name" name="name" value="{{.Name}}" required>
+        </div>
+
+        <div>
+            <label for="category">Категория:</label>
+            <input type="text" id="category" name="category" value="{{.Category}}" required>
+        </div>
+
+        <div>
+            <label for="price">Цена:</label>
+            <input type="number" id="price" name="price" value="{{.Price}}" min="1" required>
+        </div>
+
+        <div>
+            <label for="size">Размер:</label>
+            <input type="text" id="size" name="size" value="{{.Size}}" required>
+        </div>
+
+        <div>
+            <label for="quantity">Количество:</label>
+            <input type="number" id="quantity" name="quantity" value="{{.Quantity}}" min="0" required>
+        </div>
+
+        <button type="submit">Сохранить изменения</button>
+
+    </form>
+
+    <a href="/admin">Вернуться в панель администратора</a>
+</body>
+</html>
