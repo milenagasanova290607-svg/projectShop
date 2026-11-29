@@ -24,8 +24,6 @@ type Product struct {
 	Quantity int
 }
 
-var products []Product
-
 var db *gorm.DB
 
 type User struct {
@@ -97,6 +95,7 @@ func productsAPIHandler(w http.ResponseWriter, r *http.Request) {
 	items, err := getProducts()
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+		return
 	}
 	data, err := json.Marshal(items)
 	if err != nil {
@@ -114,6 +113,25 @@ func productsAPIHandler(w http.ResponseWriter, r *http.Request) {
 func cartHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
 	http.ServeFile(w, r, "templates/cart.html")
+}
+
+func adminHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
+	items, err := getProducts()
+	if err != nil {
+		http.Error(w, "Ошибка преобразования", http.StatusInternalServerError)
+		return
+	}
+	tmpl, err := template.ParseFiles("templates/admin.html")
+	if err != nil {
+		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+		return
+	}
+	err = tmpl.Execute(w, items)
+	if err != nil {
+		log.Println("Ошибка выполнения шаблона", err)
+		return
+	}
 }
 
 func connectDB() {
@@ -176,70 +194,15 @@ func main() {
 	connectDB()
 	beginProducts()
 
-	items, err := getProducts()
-	if err != nil {
-		log.Fatal("Ошибка получения товаров:", err)
-	} else {
-		fmt.Println("Товары из базы данных:", items)
-	}
-
-	product1 := Product{
-		ID:       1,
-		Name:     "Футболка белая",
-		Category: "Футболки",
-		Price:    600,
-		Size:     "M",
-		Quantity: 2000,
-	}
-
-	product2 := Product{
-		ID:       2,
-		Name:     "Джинсы серые",
-		Category: "Джинсы",
-		Price:    2000,
-		Size:     "M",
-		Quantity: 2500,
-	}
-
-	user1 := User{
-		ID:    1,
-		Name:  "Милена",
-		Login: "milena2906",
-		Role:  "client",
-	}
-
-	user2 := User{
-		ID:    2,
-		Name:  "Александра",
-		Login: "nalazet",
-		Role:  "client",
-	}
-
-	printInfo(product1)
-
-	printInfo(product2)
-
-	printInfo(user1)
-
-	printInfo(user2)
-
-	product1.changePrice(800)
-
-	product2.changeQuantity(1500)
-
-	products = []Product{product1, product2}
-
 	http.HandleFunc("/", homeHandler)
-
 	http.HandleFunc("/products", productsHandler)
-
 	http.HandleFunc("/cart", cartHandler)
-
 	http.HandleFunc("/api/products", productsAPIHandler)
+	http.HandleFunc("/admin", adminHandler)
 
 	log.Println("Запуск сервера: http://localhost:8080")
 
-	err = http.ListenAndServe("localhost:8080", nil)
+	err := http.ListenAndServe("localhost:8080", nil)
 	if err != nil {
 		log.Fatal("Ошибка работы сервера", err)
 	}

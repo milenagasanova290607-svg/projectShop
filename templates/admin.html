@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель администратора</title>
+</head>
+<body>
+    <header>
+        <h1>Управление товарами</h1>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/products">Каталог товаров</a>
+            <a href="/cart">Корзина</a>
+            <a href="/admin">Панель администратора</a>
+    </nav>
+    </header>
+
+    <main>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Категория</th>
+                    <th>Цена</th>
+                    <th>Размер</th>
+                    <th>Количество</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {{range .}}
+                <tr>
+                    <th>{{.Name}}</th>
+                    <th>{{.Category}}</th>
+                    <th>{{.Price}} рублей</th>
+                    <th>{{.Size}}</th>
+                    <th>{{.Quantity}}</th>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>
