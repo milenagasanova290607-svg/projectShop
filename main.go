@@ -155,9 +155,24 @@ func beginProducts() {
 		}
 	}
 }
+
+func getProducts() ([]Product, error) {
+	var items []Product
+	result := db.Find(&items)
+	err := result.Error
+	return items, err
+}
+
 func main() {
 	connectDB()
 	beginProducts()
+
+	items, err := getProducts()
+	if err != nil {
+		log.Fatal("Ошибка получения товаров:", err)
+	} else {
+		fmt.Println("Товары из базы данных:", items)
+	}
 
 	product1 := Product{
 		ID:       1,
@@ -215,7 +230,7 @@ func main() {
 
 	log.Println("Запуск сервера: http://localhost:8080")
 
-	err := http.ListenAndServe("localhost:8080", nil)
+	err = http.ListenAndServe("localhost:8080", nil)
 	if err != nil {
 		log.Fatal("Ошибка работы сервера", err)
 	}
