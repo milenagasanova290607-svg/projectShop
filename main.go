@@ -76,6 +76,21 @@ func productsHandler(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("Ошибка выполнения шаблона", err)
 		return
 	}
+
+}
+
+func productsAPIHandler(w http.ResponseWriter, r *http.Request) {
+	data, err := json.Marshal(products)
+	if err != nil {
+		http.Error(w, "Ошибка преобразования", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	_, err = w.Write(data)
+	if err != nil {
+		fmt.Println("Ошибка", err)
+		return
+	}
 }
 
 func cartHandler(w http.ResponseWriter, r *http.Request) {
@@ -130,13 +145,6 @@ func main() {
 
 	products = []Product{product1, product2}
 
-	data, err := json.Marshal(products)
-	if err != nil {
-		fmt.Println("Ошибка", err)
-		return
-	}
-	fmt.Println(string(data))
-
 	fmt.Println("Новая цена футболки:", product1.Price)
 
 	fmt.Println("Новое количество джинсов:", product2.Quantity)
@@ -147,8 +155,9 @@ func main() {
 
 	http.HandleFunc("/cart", cartHandler)
 
+	http.HandleFunc("/api/products", productsAPIHandler)
+
 	fmt.Println("Запуск сервера: http://localhost:8080")
 
 	http.ListenAndServe("localhost:8080", nil)
-
 }
