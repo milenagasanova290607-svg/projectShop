@@ -49,6 +49,7 @@
                     <th>Цена</th>
                     <th>Размер</th>
                     <th>Количество</th>
+                    <th>Действия</th>
                 </tr>
             </thead>
 
@@ -61,6 +62,12 @@
                     <td>{{.Price}} рублей</td>
                     <td>{{.Size}}</td>
                     <td>{{.Quantity}}</td>
+                    <td>
+                        <form action="/admin/products/delete" method="POST">
+                            <input type="hidden" name="id" value="{{.ID}}">
+                            <button type="submit">Удалить</button>
+                        </form>
+                    </td>
                 </tr>
                 {{end}}
             </tbody>
