@@ -74,12 +74,17 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 
 func productsHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
+	items, err := getProducts()
+	if err != nil {
+		http.Error(w, "Ошибка получения товаров", http.StatusInternalServerError)
+		return
+	}
 	tmpl, err := template.ParseFiles("templates/products.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
 		return
 	}
-	err = tmpl.Execute(w, products)
+	err = tmpl.Execute(w, items)
 	if err != nil {
 		log.Println("Ошибка выполнения шаблона", err)
 		return
@@ -89,7 +94,11 @@ func productsHandler(w http.ResponseWriter, r *http.Request) {
 
 func productsAPIHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
-	data, err := json.Marshal(products)
+	items, err := getProducts()
+	if err != nil {
+		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+	}
+	data, err := json.Marshal(items)
 	if err != nil {
 		http.Error(w, "Ошибка преобразования", http.StatusInternalServerError)
 		return
