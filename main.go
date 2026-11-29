@@ -2,69 +2,18 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"strconv"
 
+	"projectShop/models"
+
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 )
 
-type Money = int
-type ID = int
-type Role = string
-
-type Product struct {
-	ID       ID
-	Name     string
-	Category string
-	Price    Money
-	Size     string
-	Quantity int
-}
-
 var db *gorm.DB
-
-type User struct {
-	ID    int
-	Name  string
-	Login string
-	Role  Role
-}
-
-type Informer interface {
-	showInfo()
-}
-
-func printInfo(inf Informer) {
-	inf.showInfo()
-}
-
-func (p Product) showInfo() {
-	fmt.Println("ID товара:", p.ID)
-	fmt.Println("Название товара:", p.Name)
-	fmt.Println("Категория товара:", p.Category)
-	fmt.Println("Цена:", p.Price)
-	fmt.Println("Размер:", p.Size)
-	fmt.Println("Количество:", p.Quantity)
-}
-
-func (u User) showInfo() {
-	fmt.Println("ID покупателя:", u.ID)
-	fmt.Println("Имя покупателя:", u.Name)
-	fmt.Println("Логин:", u.Login)
-	fmt.Println("Роль:", u.Role)
-}
-
-func (p *Product) changePrice(newPrice int) {
-	p.Price = newPrice
-}
-
-func (p *Product) changeQuantity(newQuantity int) {
-	p.Quantity = newQuantity
-}
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
@@ -73,37 +22,43 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 
 func productsHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
+
 	items, err := getProducts()
 	if err != nil {
 		http.Error(w, "Ошибка получения товаров", http.StatusInternalServerError)
 		return
 	}
+
 	tmpl, err := template.ParseFiles("templates/products.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
 		return
 	}
+
 	err = tmpl.Execute(w, items)
 	if err != nil {
 		log.Println("Ошибка выполнения шаблона", err)
 		return
 	}
-
 }
 
 func productsAPIHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
+
 	items, err := getProducts()
 	if err != nil {
-		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+		http.Error(w, "Ошибка получения товаров", http.StatusInternalServerError)
 		return
 	}
+
 	data, err := json.Marshal(items)
 	if err != nil {
 		http.Error(w, "Ошибка преобразования", http.StatusInternalServerError)
 		return
 	}
+
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+
 	_, err = w.Write(data)
 	if err != nil {
 		log.Println("Ошибка", err)
@@ -118,16 +73,19 @@ func cartHandler(w http.ResponseWriter, r *http.Request) {
 
 func adminHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
+
 	items, err := getProducts()
 	if err != nil {
 		http.Error(w, "Ошибка получения товаров", http.StatusInternalServerError)
 		return
 	}
+
 	tmpl, err := template.ParseFiles("templates/admin.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
 		return
 	}
+
 	err = tmpl.Execute(w, items)
 	if err != nil {
 		log.Println("Ошибка выполнения шаблона", err)
@@ -137,16 +95,19 @@ func adminHandler(w http.ResponseWriter, r *http.Request) {
 
 func addProductHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
+
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
 		return
 	}
+
 	err := r.ParseForm()
 	if err != nil {
 		http.Error(w, "Ошибка обработки формы", http.StatusBadRequest)
 		return
 	}
+
 	name := r.FormValue("name")
 	category := r.FormValue("category")
 	priceStr := r.FormValue("price")
@@ -164,40 +125,46 @@ func addProductHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Некорректное количество товара", http.StatusBadRequest)
 		return
 	}
+
 	if name == "" || category == "" || size == "" {
 		http.Error(w, "Заполните все поля", http.StatusBadRequest)
 		return
 	}
-	product := Product{
+
+	product := models.Product{
 		Name:     name,
 		Category: category,
 		Price:    price,
 		Size:     size,
 		Quantity: quantity,
 	}
+
 	err = addProduct(&product)
 	if err != nil {
 		log.Println("Ошибка добавления товара:", err)
 		http.Error(w, "Ошибка добавления товара", http.StatusInternalServerError)
 		return
 	}
+
 	log.Println("Добавлен новый товар:", product.ID, product.Name)
 	http.Redirect(w, r, "/admin", http.StatusSeeOther)
-
 }
 
 func deleteProductHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
+
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
 		return
 	}
+
 	err := r.ParseForm()
 	if err != nil {
 		http.Error(w, "Ошибка обработки формы", http.StatusBadRequest)
 		return
 	}
+
 	idStr := r.FormValue("id")
 	id, err := strconv.Atoi(idStr)
 
@@ -208,7 +175,7 @@ func deleteProductHandler(w http.ResponseWriter, r *http.Request) {
 
 	err = deleteProduct(id)
 	if err != nil {
-		log.Println("Ошибка удаления товара", err)
+		log.Println("Ошибка удаления товара:", err)
 		http.Error(w, "Ошибка удаления товара", http.StatusInternalServerError)
 		return
 	}
@@ -219,6 +186,7 @@ func deleteProductHandler(w http.ResponseWriter, r *http.Request) {
 
 func editProductHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
+
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", http.MethodGet)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
@@ -227,6 +195,7 @@ func editProductHandler(w http.ResponseWriter, r *http.Request) {
 
 	idStr := r.URL.Query().Get("id")
 	id, err := strconv.Atoi(idStr)
+
 	if err != nil || id <= 0 {
 		http.Error(w, "Некорректный ID товара", http.StatusBadRequest)
 		return
@@ -234,21 +203,25 @@ func editProductHandler(w http.ResponseWriter, r *http.Request) {
 
 	product, err := getProductByID(id)
 	if err != nil {
-		http.Error(w, "Ошибка редактирвоания товара", http.StatusInternalServerError)
+		log.Println("Ошибка получения товара:", err)
+		http.Error(w, "Ошибка получения товара", http.StatusInternalServerError)
 		return
 	}
 
-	printInfo(product)
+	models.PrintInfo(product)
 }
+
 func connectDB() {
 	var err error
+
 	db, err = gorm.Open(sqlite.Open("shop.db"), &gorm.Config{})
 	if err != nil {
 		log.Fatal("Ошибка подключения к базе данных", err)
 	} else {
 		log.Println("База данных подключена")
 	}
-	err = db.AutoMigrate(&Product{})
+
+	err = db.AutoMigrate(&models.Product{})
 	if err != nil {
 		log.Fatal("Ошибка создания таблицы", err)
 	} else {
@@ -258,29 +231,36 @@ func connectDB() {
 
 func beginProducts() {
 	var count int64
-	err := db.Model(&Product{}).Count(&count).Error
+
+	err := db.Model(&models.Product{}).Count(&count).Error
 	if err != nil {
 		log.Fatal("Ошибка подсчета товаров", err)
 	}
+
 	log.Println("Количество товаров в базе:", count)
+
 	if count == 0 {
-		product1 := Product{
+		product1 := models.Product{
 			Name:     "Футболка белая",
 			Category: "Футболки",
 			Price:    600,
 			Size:     "M",
 			Quantity: 2000,
 		}
-		product2 := Product{
+
+		product2 := models.Product{
 			Name:     "Джинсы серые",
 			Category: "Джинсы",
 			Price:    2000,
 			Size:     "M",
 			Quantity: 2500,
 		}
-		initialProducts := []Product{product1, product2}
+
+		initialProducts := []models.Product{product1, product2}
+
 		result := db.Create(&initialProducts)
 		err = result.Error
+
 		if err != nil {
 			log.Fatal("Ошибка добавления товаров:", err)
 		} else {
@@ -289,25 +269,25 @@ func beginProducts() {
 	}
 }
 
-func getProducts() ([]Product, error) {
-	var items []Product
+func getProducts() ([]models.Product, error) {
+	var items []models.Product
 	result := db.Find(&items)
 	err := result.Error
 	return items, err
 }
 
-func addProduct(product *Product) error {
+func addProduct(product *models.Product) error {
 	result := db.Create(product)
 	return result.Error
 }
 
-func deleteProduct(id int) error {
-	result := db.Delete(&Product{}, id)
+func deleteProduct(id models.ID) error {
+	result := db.Delete(&models.Product{}, id)
 	return result.Error
 }
 
-func getProductByID(id ID) (Product, error) {
-	var product Product
+func getProductByID(id models.ID) (models.Product, error) {
+	var product models.Product
 	result := db.First(&product, id)
 	return product, result.Error
 }
