@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"log"
 	"net/http"
 )
 
@@ -62,10 +63,12 @@ func (p *Product) changeQuantity(newQuantity int) {
 }
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
 	http.ServeFile(w, r, "templates/home.html")
 }
 
 func productsHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
 	tmpl, err := template.ParseFiles("templates/products.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
@@ -73,13 +76,14 @@ func productsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	err = tmpl.Execute(w, products)
 	if err != nil {
-		fmt.Println("Ошибка выполнения шаблона", err)
+		log.Println("Ошибка выполнения шаблона", err)
 		return
 	}
 
 }
 
 func productsAPIHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
 	data, err := json.Marshal(products)
 	if err != nil {
 		http.Error(w, "Ошибка преобразования", http.StatusInternalServerError)
@@ -88,12 +92,13 @@ func productsAPIHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	_, err = w.Write(data)
 	if err != nil {
-		fmt.Println("Ошибка", err)
+		log.Println("Ошибка", err)
 		return
 	}
 }
 
 func cartHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
 	http.ServeFile(w, r, "templates/cart.html")
 }
 
@@ -145,10 +150,6 @@ func main() {
 
 	products = []Product{product1, product2}
 
-	fmt.Println("Новая цена футболки:", product1.Price)
-
-	fmt.Println("Новое количество джинсов:", product2.Quantity)
-
 	http.HandleFunc("/", homeHandler)
 
 	http.HandleFunc("/products", productsHandler)
@@ -157,7 +158,10 @@ func main() {
 
 	http.HandleFunc("/api/products", productsAPIHandler)
 
-	fmt.Println("Запуск сервера: http://localhost:8080")
+	log.Println("Запуск сервера: http://localhost:8080")
 
-	http.ListenAndServe("localhost:8080", nil)
+	err := http.ListenAndServe("localhost:8080", nil)
+	if err != nil {
+		log.Fatal("Ошибка работы сервера", err)
+	}
 }
