@@ -6,6 +6,9 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+
+	"github.com/glebarez/sqlite"
+	"gorm.io/gorm"
 )
 
 type Money = int
@@ -22,6 +25,8 @@ type Product struct {
 }
 
 var products []Product
+
+var db *gorm.DB
 
 type User struct {
 	ID    int
@@ -102,7 +107,18 @@ func cartHandler(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, "templates/cart.html")
 }
 
+func connectDB() {
+	var err error
+	db, err = gorm.Open(sqlite.Open("shop.db"), &gorm.Config{})
+	if err != nil {
+		log.Fatal("Ошибка подключения к базе данных", err)
+	} else {
+		log.Println("База данных подключена")
+	}
+}
+
 func main() {
+	connectDB()
 
 	product1 := Product{
 		ID:       1,
