@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"html/template"
 	"net/http"
 )
 
@@ -62,7 +63,35 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func productsHandler(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "templates/products.html")
+	product1 := Product{
+		ID:       1,
+		Name:     "Футболка белая",
+		Category: "Футболки",
+		Price:    2000,
+		Size:     "M",
+		Quantity: 2000,
+	}
+
+	product2 := Product{
+		ID:       2,
+		Name:     "Джинсы серые",
+		Category: "Джинсы",
+		Price:    600,
+		Size:     "M",
+		Quantity: 2500,
+	}
+	products := []Product{product1, product2}
+
+	tmpl, err := template.ParseFiles("templates/products.html")
+	if err != nil {
+		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+		return
+	}
+	err = tmpl.Execute(w, products)
+	if err != nil {
+		fmt.Println("Ошибка выполнения шаблона", err)
+		return
+	}
 }
 
 func cartHandler(w http.ResponseWriter, r *http.Request) {
