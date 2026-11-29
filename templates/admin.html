@@ -36,7 +36,7 @@
             </div>
             <div>
                 <label>Количество:</label>
-                <input type="number" name="quantity" min="1" required>
+                <input type="number" name="quantity" min="0" required>
             </div>
             <button  type="submit">Добавить товар</button>
         </form>
@@ -55,12 +55,12 @@
             <tbody>
                 {{range .}}
                 <tr>
-                    <th>{{.ID}}</th>
-                    <th>{{.Name}}</th>
-                    <th>{{.Category}}</th>
-                    <th>{{.Price}} рублей</th>
-                    <th>{{.Size}}</th>
-                    <th>{{.Quantity}}</th>
+                    <td>{{.ID}}</td>
+                    <td>{{.Name}}</td>
+                    <td>{{.Category}}</td>
+                    <td>{{.Price}} рублей</td>
+                    <td>{{.Size}}</td>
+                    <td>{{.Quantity}}</td>
                 </tr>
                 {{end}}
             </tbody>

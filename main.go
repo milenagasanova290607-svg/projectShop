@@ -119,7 +119,7 @@ func adminHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
 	items, err := getProducts()
 	if err != nil {
-		http.Error(w, "Ошибка преобразования", http.StatusInternalServerError)
+		http.Error(w, "Ошибка получения товаров", http.StatusInternalServerError)
 		return
 	}
 	tmpl, err := template.ParseFiles("templates/admin.html")
@@ -132,6 +132,27 @@ func adminHandler(w http.ResponseWriter, r *http.Request) {
 		log.Println("Ошибка выполнения шаблона", err)
 		return
 	}
+}
+
+func addProductHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", http.MethodPost)
+		http.Error(w, "Метод не доступен", http.StatusInternalServerError)
+		return
+	}
+	err := r.ParseForm()
+	if err != nil {
+		http.Error(w, "Ошибка обработки формы", http.StatusBadRequest)
+		return
+	}
+	name := r.FormValue("name")
+	category := r.FormValue("category")
+	priceStr := r.FormValue("price")
+	size := r.FormValue("size")
+	quantityStr := r.FormValue("quantity")
+
+	fmt.Println(name, category, priceStr, size, quantityStr)
 }
 
 func connectDB() {
@@ -199,6 +220,7 @@ func main() {
 	http.HandleFunc("/cart", cartHandler)
 	http.HandleFunc("/api/products", productsAPIHandler)
 	http.HandleFunc("/admin", adminHandler)
+	http.HandleFunc("/admin/products/add", addProductHandler)
 
 	log.Println("Запуск сервера: http://localhost:8080")
 
