@@ -16,6 +16,30 @@
     </header>
 
     <main>
+        <h2>Добавление товаров</h2>
+        <form action="/admin/products/add" method="POST">
+            <div>
+                <label>Название товара:</label>
+                <input type="text" name="name" required>
+            </div>
+            <div>
+                <label>Категория:</label>
+                <input type="text" name="category" required>
+            </div>
+            <div>
+                <label>Цена:</label>
+                <input type="number" name="price" min="1" required>
+            </div>
+            <div>
+                <label>Размер:</label>
+                <input type="text" name="size" required>
+            </div>
+            <div>
+                <label>Количество:</label>
+                <input type="number" name="quantity" min="1" required>
+            </div>
+            <button  type="submit">Добавить товар</button>
+        </form>
         <table>
             <thead>
                 <tr>
@@ -31,6 +55,7 @@
             <tbody>
                 {{range .}}
                 <tr>
+                    <th>{{.ID}}</th>
                     <th>{{.Name}}</th>
                     <th>{{.Category}}</th>
                     <th>{{.Price}} рублей</th>
