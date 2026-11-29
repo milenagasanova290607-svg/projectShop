@@ -63,6 +63,7 @@
                     <td>{{.Size}}</td>
                     <td>{{.Quantity}}</td>
                     <td>
+                        <a href="/admin/products/edit?id={{.ID}}">Редактировать</a>
                         <form action="/admin/products/delete" method="POST">
                             <input type="hidden" name="id" value="{{.ID}}">
                             <button type="submit">Удалить</button>

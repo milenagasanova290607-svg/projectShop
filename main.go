@@ -217,6 +217,29 @@ func deleteProductHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/admin", http.StatusSeeOther)
 }
 
+func editProductHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", http.MethodGet)
+		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
+		return
+	}
+
+	idStr := r.URL.Query().Get("id")
+	id, err := strconv.Atoi(idStr)
+	if err != nil || id <= 0 {
+		http.Error(w, "Некорректный ID товара", http.StatusBadRequest)
+		return
+	}
+
+	product, err := getProductByID(id)
+	if err != nil {
+		http.Error(w, "Ошибка редактирвоания товара", http.StatusInternalServerError)
+		return
+	}
+
+	printInfo(product)
+}
 func connectDB() {
 	var err error
 	db, err = gorm.Open(sqlite.Open("shop.db"), &gorm.Config{})
@@ -283,6 +306,12 @@ func deleteProduct(id int) error {
 	return result.Error
 }
 
+func getProductByID(id ID) (Product, error) {
+	var product Product
+	result := db.First(&product, id)
+	return product, result.Error
+}
+
 func main() {
 	connectDB()
 	beginProducts()
@@ -294,6 +323,7 @@ func main() {
 	http.HandleFunc("/admin", adminHandler)
 	http.HandleFunc("/admin/products/add", addProductHandler)
 	http.HandleFunc("/admin/products/delete", deleteProductHandler)
+	http.HandleFunc("/admin/products/edit", editProductHandler)
 
 	log.Println("Запуск сервера: http://localhost:8080")
 
