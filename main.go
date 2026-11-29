@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
@@ -138,7 +139,7 @@ func addProductHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
-		http.Error(w, "Метод не доступен", http.StatusInternalServerError)
+		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
 		return
 	}
 	err := r.ParseForm()
@@ -152,7 +153,37 @@ func addProductHandler(w http.ResponseWriter, r *http.Request) {
 	size := r.FormValue("size")
 	quantityStr := r.FormValue("quantity")
 
-	fmt.Println(name, category, priceStr, size, quantityStr)
+	price, err := strconv.Atoi(priceStr)
+	if err != nil || price < 1 {
+		http.Error(w, "Некорректная цена товара", http.StatusBadRequest)
+		return
+	}
+
+	quantity, err := strconv.Atoi(quantityStr)
+	if err != nil || quantity < 0 {
+		http.Error(w, "Некорректное количество товара", http.StatusBadRequest)
+		return
+	}
+	if name == "" || category == "" || size == "" {
+		http.Error(w, "Заполните все поля", http.StatusBadRequest)
+		return
+	}
+	product := Product{
+		Name:     name,
+		Category: category,
+		Price:    price,
+		Size:     size,
+		Quantity: quantity,
+	}
+	err = addProduct(&product)
+	if err != nil {
+		log.Println("Ошибка добавления товара:", err)
+		http.Error(w, "Ошибка добавления товара", http.StatusInternalServerError)
+		return
+	}
+	log.Println("Добавлен новый товар:", product.ID, product.Name)
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
+
 }
 
 func connectDB() {
@@ -209,6 +240,11 @@ func getProducts() ([]Product, error) {
 	result := db.Find(&items)
 	err := result.Error
 	return items, err
+}
+
+func addProduct(product *Product) error {
+	result := db.Create(product)
+	return result.Error
 }
 
 func main() {
