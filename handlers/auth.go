@@ -83,3 +83,50 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println("Зарегистрирован новый пользователь, ID:", user.ID)
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
+
+func LoginHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
+
+	if r.Method == http.MethodGet {
+		http.ServeFile(w, r, "templates/login.html")
+		return
+	}
+
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", "GET, POST")
+		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
+		return
+	}
+
+	err := r.ParseForm()
+	if err != nil {
+		http.Error(w, "Ошибка обработки формы", http.StatusBadRequest)
+		return
+	}
+
+	login := strings.TrimSpace(r.PostFormValue("login"))
+	password := r.PostFormValue("password")
+
+	if login == "" || password == "" {
+		http.Error(w, "Заполните все поля", http.StatusBadRequest)
+		return
+	}
+
+	user, err := database.GetUserByLogin(login)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		http.Error(w, "Неверный логин или пароль", http.StatusUnauthorized)
+		return
+	}
+	if err != nil {
+		log.Println("Ошибка поиска пользователя")
+		http.Error(w, "Ошибка входа", http.StatusInternalServerError)
+		return
+	}
+
+	if !auth.CheckPassword(password, user.PasswordHash) {
+		log.Println("Ошибка поиска пользователя")
+		http.Error(w, "Ошибка проверки логина", http.StatusInternalServerError)
+		return
+	}
+	log.Println("Успешный вход, ID пользователя:", user.ID)
+}
