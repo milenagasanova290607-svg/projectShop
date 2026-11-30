@@ -5,10 +5,11 @@ import "fmt"
 type Role = string
 
 type User struct {
-	ID    ID
-	Name  string
-	Login string
-	Role  Role
+	ID          ID
+	Name        string `gorm:"not null"`
+	PassworHash string `gorm:"not null"`
+	Login       string `gorm:"uniqueIndex;not null"`
+	Role        Role   `gorm:"not null"`
 }
 
 func (u User) ShowInfo() {
