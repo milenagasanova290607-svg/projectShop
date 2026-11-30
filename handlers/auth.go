@@ -124,9 +124,27 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !auth.CheckPassword(password, user.PasswordHash) {
-		log.Println("Ошибка поиска пользователя")
-		http.Error(w, "Ошибка проверки логина", http.StatusInternalServerError)
+		http.Error(w, "Неверный логин или пароль", http.StatusUnauthorized)
 		return
 	}
+
+	token, err := auth.CreateSession(user.ID)
+	if err != nil {
+		log.Println("Ошибка создания сессии:")
+		http.Error(w, "Ошибка создания сессии", http.StatusInternalServerError)
+		return
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_id",
+		Value:    token,
+		Path:     "/",
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   86400,
+	})
+
 	log.Println("Успешный вход, ID пользователя:", user.ID)
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
