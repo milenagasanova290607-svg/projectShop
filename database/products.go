@@ -68,3 +68,11 @@ func GetProductByID(id models.ID) (models.Product, error) {
 	result := db.First(&product, id)
 	return product, result.Error
 }
+
+func UpdateProduct(product *models.Product) error {
+	result := db.Model(product).
+		Select("Name", "Category", "Price", "Size", "Quantity").
+		Updates(product)
+
+	return result.Error
+}

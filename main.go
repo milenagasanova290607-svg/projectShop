@@ -20,6 +20,7 @@ func main() {
 	http.HandleFunc("/admin/products/add", handlers.AddProductHandler)
 	http.HandleFunc("/admin/products/delete", handlers.DeleteProductHandler)
 	http.HandleFunc("/admin/products/edit", handlers.EditProductHandler)
+	http.HandleFunc("/admin/products/update", handlers.UpdateProductHandler)
 
 	log.Println("Запуск сервера: http://localhost:8080")
 
