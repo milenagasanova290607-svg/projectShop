@@ -6,6 +6,8 @@ import (
 
 	"projectShop/database"
 	"projectShop/handlers"
+
+	"projectShop/middleware"
 )
 
 func main() {
@@ -16,11 +18,11 @@ func main() {
 	http.HandleFunc("/products", handlers.ProductsHandler)
 	http.HandleFunc("/cart", handlers.CartHandler)
 	http.HandleFunc("/api/products", handlers.ProductsAPIHandler)
-	http.HandleFunc("/admin", handlers.AdminHandler)
-	http.HandleFunc("/admin/products/add", handlers.AddProductHandler)
-	http.HandleFunc("/admin/products/delete", handlers.DeleteProductHandler)
-	http.HandleFunc("/admin/products/edit", handlers.EditProductHandler)
-	http.HandleFunc("/admin/products/update", handlers.UpdateProductHandler)
+	http.HandleFunc("/admin", middleware.RequireRole("admin", handlers.AdminHandler))
+	http.HandleFunc("/admin/products/add", middleware.RequireRole("admin", handlers.AddProductHandler))
+	http.HandleFunc("/admin/products/delete", middleware.RequireRole("admin", handlers.DeleteProductHandler))
+	http.HandleFunc("/admin/products/edit", middleware.RequireRole("admin", handlers.EditProductHandler))
+	http.HandleFunc("/admin/products/update", middleware.RequireRole("admin", handlers.UpdateProductHandler))
 	http.HandleFunc("/register", handlers.RegisterHandler)
 	http.HandleFunc("/login", handlers.LoginHandler)
 

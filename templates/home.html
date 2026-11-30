@@ -11,10 +11,26 @@
             <a href="/">Главная</a>
             <a href="/products">Каталог товаров</a>
             <a href="/cart">Корзина</a>
-            <a href="/admin">Панель администратора</a>
-            <a href="/register">Регистрация</a>
-            <a href="/login">Вход</a>
-    </nav>
+
+            {{if .LoggedIn}}
+
+                <p>Здравствуйте, {{.Name}}!</p>
+
+                {{if eq .Role "admin"}}
+                    <a href="/admin">Панель администратора</a>
+                {{end}}
+
+                <form action="/logout" method="POST">
+                    <button type="submit">Выйти</button>
+                </form>
+
+            {{else}}
+
+                <a href="/register">Регистрация</a>
+                <a href="/login">Вход</a>
+
+            {{end}}
+        </nav>
     </header>
 
     <main>
