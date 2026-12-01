@@ -17,12 +17,21 @@
 
     <main>
         <h2>Каталог товаров</h2>
+        
         {{range .}}
         <h3>{{.Name}}</h3>
         <p>Категория: {{.Category}}</p>
         <p>Цена: {{.Price}} рублей</p>
         <p>Размер: {{.Size}}</p>
-        <p>Количество: {{.Quantity}}</p>
+        <p>В наличии: {{.Quantity}} шт.</p>
+
+        <form action="/cart/add" method="POST">
+            <input type="hidden" name="product_id" value="{{.ID}}">
+            <label>Количество для покупки:</label>
+            <input type="number" name="quantity" min="1" max="{{.Quantity}}" value="1" required>
+            <button type="submit">В корзину</button>
+        </form>
+        <hr>
         {{end}}
     </main>
 </body>
