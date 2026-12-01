@@ -21,10 +21,15 @@ func ConnectDB() {
 		log.Println("База данных подключена")
 	}
 
-	err = db.AutoMigrate(&models.Product{}, &models.User{})
+	err = db.AutoMigrate(
+		&models.Product{},
+		&models.User{},
+		&models.Purchase{},
+	)
+
 	if err != nil {
 		log.Fatal("Ошибка создания таблицы:", err)
 	} else {
-		log.Println("Таблицы пользователей и товаров созданы или обновлены")
+		log.Println("Таблицы товаров, пользователей и покупок созданы или обновлены")
 	}
 }
