@@ -25,10 +25,14 @@ func main() {
 	http.HandleFunc("/admin/products/update", middleware.RequireRole("admin", handlers.UpdateProductHandler))
 	http.HandleFunc("/register", handlers.RegisterHandler)
 	http.HandleFunc("/login", handlers.LoginHandler)
+	http.HandleFunc("/logout", handlers.LogoutHandler)
 
 	log.Println("Запуск сервера: http://localhost:8080")
 
-	err := http.ListenAndServe("localhost:8080", nil)
+	protection := http.NewCrossOriginProtection()
+
+	err := http.ListenAndServe("localhost:8080",
+		protection.Handler(http.DefaultServeMux))
 
 	if err != nil {
 		log.Fatal("Ошибка работы сервера", err)
