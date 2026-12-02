@@ -41,5 +41,21 @@ func UpdatePurchaseQuantity(id models.ID, userID models.ID, quantity int) error 
 	result := db.Model(&models.Purchase{}).
 		Where("id = ? AND user_id = ? AND status = ?", id, userID, "cart").
 		Update("quantity", quantity)
-	return result.Error
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
+}
+
+func GetPurchaseByID(id models.ID, userID models.ID) (models.Purchase, error) {
+	var purchase models.Purchase
+
+	result := db.Preload("Product").
+		Where("id = ? AND user_id = ? AND status = ?", id, userID, "cart").
+		First(&purchase)
+
+	return purchase, result.Error
 }

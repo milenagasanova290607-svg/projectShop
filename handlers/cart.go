@@ -196,3 +196,77 @@ func DeleteFromCartHandler(w http.ResponseWriter, r *http.Request) {
 
 	http.Redirect(w, r, "/cart", http.StatusSeeOther)
 }
+
+func UpdateCartHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
+
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", http.MethodPost)
+		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, err := auth.GetCurrentUser(r)
+
+	if errors.Is(err, http.ErrNoCookie) || errors.Is(err, gorm.ErrRecordNotFound) {
+		http.Error(w, "Необходимо войти в аккаунт", http.StatusUnauthorized)
+		return
+	}
+
+	if err != nil {
+		log.Println("Ошибка получения пользователя:", err)
+		http.Error(w, "Ошибка сервера", http.StatusInternalServerError)
+		return
+	}
+
+	err = r.ParseForm()
+	if err != nil {
+		http.Error(w, "Ошибка обработки формы", http.StatusBadRequest)
+		return
+	}
+
+	purchaseID, err := strconv.Atoi(r.PostFormValue("purchase_id"))
+	if err != nil || purchaseID <= 0 {
+		http.Error(w, "Некорректный ID записи корзины", http.StatusBadRequest)
+		return
+	}
+
+	quantity, err := strconv.Atoi(r.PostFormValue("purchase_quantity"))
+	if err != nil || quantity <= 0 {
+		http.Error(w, "Некорректное количество товара", http.StatusBadRequest)
+		return
+	}
+	purchase, err := database.GetPurchaseByID(purchaseID, user.ID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		http.Error(w, "Запись корзины не найдена", http.StatusNotFound)
+		return
+	}
+
+	if err != nil {
+		log.Println("Ошибка получения записи корзины:", err)
+		http.Error(w, "Ошибка получения записи корзины", http.StatusInternalServerError)
+		return
+	}
+
+	if quantity > purchase.Product.Quantity {
+		http.Error(w, "Недостаточно товара на складе", http.StatusBadRequest)
+		return
+	}
+
+	err = database.UpdatePurchaseQuantity(purchaseID, user.ID, quantity)
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		http.Error(w, "Запись корзины не найдена", http.StatusNotFound)
+		return
+	}
+
+	if err != nil {
+		log.Println("Ошибка изменения количества товара:", err)
+		http.Error(w, "Ошибка изменения количества товара", http.StatusInternalServerError)
+		return
+	}
+
+	log.Println("Количество товара в корзине изменено")
+
+	http.Redirect(w, r, "/cart", http.StatusSeeOther)
+}

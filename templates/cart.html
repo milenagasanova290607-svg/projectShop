@@ -23,6 +23,12 @@
         <p>Размер: {{.Product.Size}}</p>
         <p>Цена: {{.Product.Price}} рублей</p>
         <p>Количество: {{.Quantity}} шт.</p>
+        <form action="/cart/update" method="POST">
+            <input type="hidden" name="purchase_id" value="{{.ID}}">
+            <label>Количество:</label>
+            <input type="number" name="purchase_quantity" min="1" max="{{.Product.Quantity}}" value="{{.Quantity}}" required>
+            <button type="submit">Изменить</button>
+</form>
         <p>Стоимость: {{.Total}} рублей</p>
         <form action="/cart/delete" method="POST">
             <input type="hidden" name="purchase_id" value="{{.ID}}">
