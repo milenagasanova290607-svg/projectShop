@@ -1,12 +1,16 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"projectShop/database"
 	"projectShop/handlers"
-
 	"projectShop/middleware"
 )
 
@@ -40,9 +44,32 @@ func main() {
 		Handler: protection.Handler(http.DefaultServeMux),
 	}
 
-	err := server.ListenAndServe()
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
 
+	defer stop()
+
+	go func() {
+		err := server.ListenAndServe()
+
+		if err != nil && err != http.ErrServerClosed {
+			log.Fatal("Ошибка работы сервера:", err)
+		}
+	}()
+
+	<-ctx.Done()
+	log.Println("Получен сигнал завершения работы сервера")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+
+	defer cancel()
+
+	err := server.Shutdown(shutdownCtx)
 	if err != nil {
-		log.Fatal("Ошибка работы сервера", err)
+		log.Fatal("Ошибка завершения работы сервера:", err)
 	}
+	log.Println("Сервер успешно остановлен")
 }
