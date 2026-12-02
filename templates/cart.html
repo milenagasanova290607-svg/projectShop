@@ -11,12 +11,26 @@
             <a href="/">Главная</a>
             <a href="/products">Каталог товаров</a>
             <a href="/cart">Корзина</a>
-            <a href="/admin">Панель администратора</a>
         </nav>
     </header>
 
     <main>
-        <h2>Корзина покупок</h2>
-        <p>Ваша корзина пока пуста</p>
+        <h2>Корзина</h2>
+
+        {{range .Purchases}}
+        <h3>{{.Product.Name}}</h3>
+        <p>Категория: {{.Product.Category}}</p>
+        <p>Размер: {{.Product.Size}}</p>
+        <p>Цена: {{.Product.Price}} рублей</p>
+        <p>Количество: {{.Quantity}} шт.</p>
+        <p>Стоимость: {{.Total}} рублей</p>
+        <hr>
+        {{else}}
+        <p>Ваша корзина пуста</p>
+        {{end}}
+
+        <h3>Итого: {{.Total}} рублей</h3>
+
     </main>
 </body>
+</html>

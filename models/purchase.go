@@ -10,3 +10,7 @@ type Purchase struct {
 	Price     Money
 	Status    string
 }
+
+func (p Purchase) Total() Money {
+	return p.Product.Price * p.Quantity
+}

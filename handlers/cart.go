@@ -12,6 +12,8 @@ import (
 	"errors"
 
 	"gorm.io/gorm"
+
+	"html/template"
 )
 
 func AddToCartHandler(w http.ResponseWriter, r *http.Request) {
@@ -90,4 +92,57 @@ func AddToCartHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println("Товар добавлен в корзину")
 
 	http.Redirect(w, r, "/products", http.StatusSeeOther)
+}
+
+func CartHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
+
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", http.MethodGet)
+		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, err := auth.GetCurrentUser(r)
+	if errors.Is(err, http.ErrNoCookie) || errors.Is(err, gorm.ErrRecordNotFound) {
+		http.Error(w, "Необходимо войти в аккаунт", http.StatusUnauthorized)
+		return
+	}
+
+	if err != nil {
+		log.Println("Ошибка получения пользователя:", err)
+		http.Error(w, "Ошибка сервера", http.StatusInternalServerError)
+		return
+	}
+
+	purchases, err := database.GetCart(user.ID)
+	if err != nil {
+		log.Println("Ошибка получения корзины", err)
+		http.Error(w, "Ошибка получения корзины", http.StatusInternalServerError)
+		return
+	}
+
+	var total models.Money
+
+	for _, purchase := range purchases {
+		total += purchase.Total()
+	}
+
+	data := struct {
+		Purchases []models.Purchase
+		Total     models.Money
+	}{
+		Purchases: purchases,
+		Total:     total,
+	}
+
+	tmpl, err := template.ParseFiles("templates/cart.html")
+	if err != nil {
+		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+		return
+	}
+	err = tmpl.Execute(w, data)
+	if err != nil {
+		log.Println("Ошибка выполнения шаблона:", err)
+	}
 }
