@@ -8,11 +8,20 @@ import (
 	"projectShop/handlers"
 
 	"projectShop/middleware"
+
+	"projectShop/services"
 )
 
 func main() {
 	database.ConnectDB()
 	database.BeginProducts()
+
+	rate, err := services.GetCurrencyRate()
+	if err != nil {
+		log.Println("Ошибка получения курса:", err)
+	} else {
+		log.Println("Курс рубля к евро:", rate)
+	}
 
 	http.HandleFunc("/", handlers.HomeHandler)
 	http.HandleFunc("/products", handlers.ProductsHandler)
@@ -35,7 +44,7 @@ func main() {
 
 	protection := http.NewCrossOriginProtection()
 
-	err := http.ListenAndServe("localhost:8080",
+	err = http.ListenAndServe("localhost:8080",
 		protection.Handler(http.DefaultServeMux))
 
 	if err != nil {
