@@ -9,6 +9,11 @@ import (
 	"projectShop/services"
 )
 
+type APIResult struct {
+	Value float64
+	Err   error
+}
+
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
 
