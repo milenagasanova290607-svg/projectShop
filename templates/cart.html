@@ -40,6 +40,11 @@
         {{end}}
 
         <h3>Итого: {{.Total}} рублей</h3>
+        {{if .Purchases}}
+        <form action="/cart/checkout" method="POST">
+            <button type="submit">Оформить покупку</button>
+        </form>
+        {{end}}
 
     </main>
 </body>

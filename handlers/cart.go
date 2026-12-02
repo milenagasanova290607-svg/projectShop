@@ -270,3 +270,53 @@ func UpdateCartHandler(w http.ResponseWriter, r *http.Request) {
 
 	http.Redirect(w, r, "/cart", http.StatusSeeOther)
 }
+
+func CheckoutHandler(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.Method, r.URL.Path)
+
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", http.MethodPost)
+		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, err := auth.GetCurrentUser(r)
+
+	if errors.Is(err, http.ErrNoCookie) || errors.Is(err, gorm.ErrRecordNotFound) {
+		http.Error(w, "Необходимо войти в аккаунт", http.StatusUnauthorized)
+		return
+	}
+
+	if err != nil {
+		log.Println("Ошибка получения пользователя:", err)
+		http.Error(w, "Ошибка сервера", http.StatusInternalServerError)
+		return
+	}
+
+	err = database.Checkout(user.ID)
+
+	if errors.Is(err, database.ErrEmptyCart) {
+		http.Error(w, "Корзина пуста", http.StatusBadRequest)
+		return
+	}
+
+	if errors.Is(err, database.ErrNotEnoughStock) {
+		http.Error(w, "Недостаточно товара на складе или остаток изменился", http.StatusConflict)
+		return
+	}
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		http.Error(w, "Товар или запись корзины не найдены", http.StatusNotFound)
+		return
+	}
+
+	if err != nil {
+		log.Println("Ошибка оформления покупки:", err)
+		http.Error(w, "Ошибка оформления покупки", http.StatusInternalServerError)
+		return
+	}
+
+	log.Println("Покупка успешно оформлена")
+
+	http.Redirect(w, r, "/cart", http.StatusSeeOther)
+}

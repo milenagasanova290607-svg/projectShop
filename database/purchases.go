@@ -4,7 +4,12 @@ import (
 	"projectShop/models"
 
 	"gorm.io/gorm"
+
+	"errors"
 )
+
+var ErrEmptyCart = errors.New("Корзина пуста")
+var ErrNotEnoughStock = errors.New("Недостаточно товара на складе")
 
 func AddPurchase(purchase *models.Purchase) error {
 	result := db.Create(purchase)
@@ -58,4 +63,64 @@ func GetPurchaseByID(id models.ID, userID models.ID) (models.Purchase, error) {
 		First(&purchase)
 
 	return purchase, result.Error
+}
+
+func Checkout(userID models.ID) error {
+	return db.Transaction(func(tx *gorm.DB) error {
+		var purchases []models.Purchase
+		result := tx.Where("user_id = ? AND status = ?", userID, "cart").
+			Find(&purchases)
+		if result.Error != nil {
+			return result.Error
+		}
+		if len(purchases) == 0 {
+			return ErrEmptyCart
+		}
+		for _, purchase := range purchases {
+			if purchase.Quantity <= 0 {
+				return errors.New("Некорректное количество товара")
+			}
+
+			var product models.Product
+
+			result := tx.First(&product, purchase.ProductID)
+			if result.Error != nil {
+				return result.Error
+			}
+
+			if purchase.Quantity > product.Quantity {
+				return ErrNotEnoughStock
+			}
+
+			newQuantity := product.Quantity - purchase.Quantity
+
+			result = tx.Model(&models.Product{}).
+				Where("id = ? AND quantity = ?", product.ID, product.Quantity).
+				Update("quantity", newQuantity)
+
+			if result.Error != nil {
+				return result.Error
+			}
+
+			if result.RowsAffected == 0 {
+				return ErrNotEnoughStock
+			}
+			result = tx.Model(&models.Purchase{}).
+				Where("id = ? AND user_id = ? AND status = ?",
+					purchase.ID, userID, "cart").
+				Updates(map[string]interface{}{
+					"status": "ordered",
+					"price":  product.Price,
+				})
+
+			if result.Error != nil {
+				return result.Error
+			}
+
+			if result.RowsAffected == 0 {
+				return gorm.ErrRecordNotFound
+			}
+		}
+		return nil
+	})
 }
