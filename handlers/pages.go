@@ -24,6 +24,21 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		log.Println("Ошибка получения курса валют:", rateErr)
 	}
 
+	temperature, weatherErr := services.GetWeather()
+	if weatherErr != nil {
+		log.Println("Ошибка получения погоды:", weatherErr)
+	}
+
+	var recommendation string
+
+	if temperature < 0 {
+		recommendation = "Рекомендуем тёплые свитеры и толстовки"
+	} else if temperature < 15 {
+		recommendation = "Рекомендуем худи и лонгсливы"
+	} else {
+		recommendation = "Рекомендуем футболки и лёгкую одежду"
+	}
+
 	data := struct {
 		LoggedIn          bool
 		Name              string
@@ -31,6 +46,9 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		CurrencyAvailable bool
 		CurrencyRate      float64
 		ConvertedPrice    float64
+		WeatherAvailable  bool
+		Temperature       float64
+		Recommendation    string
 	}{
 		LoggedIn:          err == nil,
 		Name:              user.Name,
@@ -38,6 +56,9 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		CurrencyAvailable: rateErr == nil,
 		CurrencyRate:      rate,
 		ConvertedPrice:    1000 * rate,
+		WeatherAvailable:  weatherErr == nil,
+		Temperature:       temperature,
+		Recommendation:    recommendation,
 	}
 
 	tmpl, err := template.ParseFiles("templates/home.html")

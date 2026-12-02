@@ -43,6 +43,14 @@
         {{else}}
         <p>Курс валют временно недоступен</p>
         {{end}}
+        <h3>Погода в Ярославле</h3>
+        {{if .WeatherAvailable}}
+        <p>Температура: {{printf "%.1f" .Temperature}} °C</p>
+        <p>{{.Recommendation}}</p>
+        <p>Источник данных: Open-Meteo</p>
+        {{else}}
+        <p>Информация о погоде временно недоступна</p>
+        {{end}}
     </main>
 </body>
 </html>
