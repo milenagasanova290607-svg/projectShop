@@ -35,8 +35,12 @@ func main() {
 
 	protection := http.NewCrossOriginProtection()
 
-	err := http.ListenAndServe("localhost:8080",
-		protection.Handler(http.DefaultServeMux))
+	server := &http.Server{
+		Addr:    "localhost:8080",
+		Handler: protection.Handler(http.DefaultServeMux),
+	}
+
+	err := server.ListenAndServe()
 
 	if err != nil {
 		log.Fatal("Ошибка работы сервера", err)
