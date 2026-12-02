@@ -4,22 +4,40 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+
 	"projectShop/auth"
+	"projectShop/services"
 )
 
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
 
+	if r.URL.Path != "/" {
+		http.NotFound(w, r)
+		return
+	}
+
 	user, err := auth.GetCurrentUser(r)
 
+	rate, rateErr := services.GetCurrencyRate()
+	if rateErr != nil {
+		log.Println("Ошибка получения курса валют:", rateErr)
+	}
+
 	data := struct {
-		LoggedIn bool
-		Name     string
-		Role     string
+		LoggedIn          bool
+		Name              string
+		Role              string
+		CurrencyAvailable bool
+		CurrencyRate      float64
+		ConvertedPrice    float64
 	}{
-		LoggedIn: err == nil,
-		Name:     user.Name,
-		Role:     user.Role,
+		LoggedIn:          err == nil,
+		Name:              user.Name,
+		Role:              user.Role,
+		CurrencyAvailable: rateErr == nil,
+		CurrencyRate:      rate,
+		ConvertedPrice:    1000 * rate,
 	}
 
 	tmpl, err := template.ParseFiles("templates/home.html")
