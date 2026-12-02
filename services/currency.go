@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -14,8 +15,20 @@ type CurrencyResponse struct {
 	Rate  float64 `json:"rate"`
 }
 
-func GetCurrencyRate() (float64, error) {
-	response, err := http.Get("https://api.frankfurter.dev/v2/rate/rub/eur")
+func GetCurrencyRate(ctx context.Context) (float64, error) {
+	request, err := http.NewRequestWithContext(
+		ctx,
+		http.MethodGet,
+		"https://api.frankfurter.dev/v2/rate/rub/eur",
+		nil,
+	)
+
+	if err != nil {
+		return 0, err
+	}
+
+	response, err := http.DefaultClient.Do(request)
+
 	if err != nil {
 		return 0, err
 	}

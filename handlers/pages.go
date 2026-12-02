@@ -1,9 +1,11 @@
 package handlers
 
 import (
+	"context"
 	"html/template"
 	"log"
 	"net/http"
+	"time"
 
 	"projectShop/auth"
 	"projectShop/services"
@@ -24,11 +26,14 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	user, err := auth.GetCurrentUser(r)
 
+	ctx, cancel := context.WithTimeout(r.Context(), 1*time.Nanosecond)
+	defer cancel()
+
 	currencyChan := make(chan APIResult)
 	weatherChan := make(chan APIResult)
 
 	go func() {
-		rate, err := services.GetCurrencyRate()
+		rate, err := services.GetCurrencyRate(ctx)
 
 		currencyChan <- APIResult{
 			Value: rate,
@@ -37,7 +42,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	}()
 
 	go func() {
-		temperature, err := services.GetWeather()
+		temperature, err := services.GetWeather(ctx)
 
 		weatherChan <- APIResult{
 			Value: temperature,

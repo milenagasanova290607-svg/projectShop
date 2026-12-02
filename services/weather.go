@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -15,8 +16,20 @@ type WeatherResponse struct {
 	Current CurrentWeather `json:"current"`
 }
 
-func GetWeather() (float64, error) {
-	response, err := http.Get("https://api.open-meteo.com/v1/forecast?latitude=57.63&longitude=39.87&current=temperature_2m")
+func GetWeather(ctx context.Context) (float64, error) {
+	request, err := http.NewRequestWithContext(
+		ctx,
+		http.MethodGet,
+		"https://api.open-meteo.com/v1/forecast?latitude=57.63&longitude=39.87&current=temperature_2m",
+		nil,
+	)
+
+	if err != nil {
+		return 0, err
+	}
+
+	response, err := http.DefaultClient.Do(request)
+
 	if err != nil {
 		return 0, err
 	}
