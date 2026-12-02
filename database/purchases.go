@@ -1,6 +1,10 @@
 package database
 
-import "projectShop/models"
+import (
+	"projectShop/models"
+
+	"gorm.io/gorm"
+)
 
 func AddPurchase(purchase *models.Purchase) error {
 	result := db.Create(purchase)
@@ -21,7 +25,16 @@ func DeletePurchase(id models.ID, userID models.ID) error {
 		"id = ? AND user_id = ? AND status = ?",
 		id, userID, "cart",
 	).Delete(&models.Purchase{})
-	return result.Error
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
 }
 
 func UpdatePurchaseQuantity(id models.ID, userID models.ID, quantity int) error {

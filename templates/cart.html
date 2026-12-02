@@ -24,6 +24,10 @@
         <p>Цена: {{.Product.Price}} рублей</p>
         <p>Количество: {{.Quantity}} шт.</p>
         <p>Стоимость: {{.Total}} рублей</p>
+        <form action="/cart/delete" method="POST">
+            <input type="hidden" name="purchase_id" value="{{.ID}}">
+            <button type="submit">Удалить</button>
+        </form>
         <hr>
         {{else}}
         <p>Ваша корзина пуста</p>

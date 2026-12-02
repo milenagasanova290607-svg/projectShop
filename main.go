@@ -18,6 +18,7 @@ func main() {
 	http.HandleFunc("/products", handlers.ProductsHandler)
 	http.HandleFunc("/cart", middleware.RequireRole("client", handlers.CartHandler))
 	http.HandleFunc("/cart/add", middleware.RequireRole("client", handlers.AddToCartHandler))
+	http.HandleFunc("/cart/delete", middleware.RequireRole("client", handlers.DeleteFromCartHandler))
 	http.HandleFunc("/api/products", handlers.ProductsAPIHandler)
 	http.HandleFunc("/admin", middleware.RequireRole("admin", handlers.AdminHandler))
 	http.HandleFunc("/admin/products/add", middleware.RequireRole("admin", handlers.AddProductHandler))
