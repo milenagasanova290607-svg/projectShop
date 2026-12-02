@@ -24,12 +24,40 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	user, err := auth.GetCurrentUser(r)
 
-	rate, rateErr := services.GetCurrencyRate()
+	currencyChan := make(chan APIResult)
+	weatherChan := make(chan APIResult)
+
+	go func() {
+		rate, err := services.GetCurrencyRate()
+
+		currencyChan <- APIResult{
+			Value: rate,
+			Err:   err,
+		}
+	}()
+
+	go func() {
+		temperature, err := services.GetWeather()
+
+		weatherChan <- APIResult{
+			Value: temperature,
+			Err:   err,
+		}
+	}()
+
+	currencyResult := <-currencyChan
+	weatherResult := <-weatherChan
+
+	rate := currencyResult.Value
+	rateErr := currencyResult.Err
+
+	temperature := weatherResult.Value
+	weatherErr := weatherResult.Err
+
 	if rateErr != nil {
 		log.Println("Ошибка получения курса валют:", rateErr)
 	}
 
-	temperature, weatherErr := services.GetWeather()
 	if weatherErr != nil {
 		log.Println("Ошибка получения погоды:", weatherErr)
 	}
