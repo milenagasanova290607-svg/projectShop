@@ -11,8 +11,6 @@ import (
 )
 
 func ProductsHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	items, err := database.GetProducts()
 	if err != nil {
 		http.Error(w, "Ошибка получения товаров", http.StatusInternalServerError)
@@ -33,8 +31,6 @@ func ProductsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func ProductsAPIHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	items, err := database.GetProducts()
 	if err != nil {
 		http.Error(w, "Ошибка получения товаров", http.StatusInternalServerError)

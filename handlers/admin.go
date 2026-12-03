@@ -12,8 +12,6 @@ import (
 )
 
 func AdminHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	items, err := database.GetProducts()
 	if err != nil {
 		http.Error(w, "Ошибка получения товаров", http.StatusInternalServerError)
@@ -34,8 +32,6 @@ func AdminHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func AddProductHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
@@ -91,8 +87,6 @@ func AddProductHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func DeleteProductHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
@@ -125,8 +119,6 @@ func DeleteProductHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func EditProductHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", http.MethodGet)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
@@ -165,8 +157,6 @@ func EditProductHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func UpdateProductHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)

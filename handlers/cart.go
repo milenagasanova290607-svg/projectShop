@@ -18,7 +18,6 @@ import (
 )
 
 func AddToCartHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
@@ -96,8 +95,6 @@ func AddToCartHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func CartHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", http.MethodGet)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
@@ -149,8 +146,6 @@ func CartHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func DeleteFromCartHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
@@ -199,8 +194,6 @@ func DeleteFromCartHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func UpdateCartHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
@@ -273,8 +266,6 @@ func UpdateCartHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func CheckoutHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
 		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)

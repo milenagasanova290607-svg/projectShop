@@ -19,8 +19,6 @@ type APIResult struct {
 }
 
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return

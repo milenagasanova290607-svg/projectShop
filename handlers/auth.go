@@ -15,8 +15,6 @@ import (
 )
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.Method == http.MethodGet {
 		http.ServeFileFS(w, r, templates.Files, "register.html")
 		return
@@ -86,8 +84,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.Method, r.URL.Path)
-
 	if r.Method == http.MethodGet {
 		http.ServeFileFS(w, r, templates.Files, "login.html")
 		return

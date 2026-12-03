@@ -46,7 +46,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:    "localhost:8080",
-		Handler: protection.Handler(http.DefaultServeMux),
+		Handler: middleware.Logging(protection.Handler(http.DefaultServeMux)),
 	}
 
 	ctx, stop := signal.NotifyContext(
