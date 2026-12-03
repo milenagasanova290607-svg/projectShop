@@ -8,6 +8,7 @@ import (
 
 	"projectShop/database"
 	"projectShop/models"
+	"projectShop/templates"
 )
 
 func AdminHandler(w http.ResponseWriter, r *http.Request) {
@@ -19,7 +20,7 @@ func AdminHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl, err := template.ParseFiles("templates/admin.html")
+	tmpl, err := template.ParseFS(templates.Files, "edit.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
 		return

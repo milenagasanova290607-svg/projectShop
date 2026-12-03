@@ -9,6 +9,8 @@ import (
 
 	"projectShop/auth"
 	"projectShop/services"
+
+	"projectShop/templates"
 )
 
 type APIResult struct {
@@ -99,7 +101,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		Recommendation:    recommendation,
 	}
 
-	tmpl, err := template.ParseFiles("templates/home.html")
+	tmpl, err := template.ParseFS(templates.Files, "home.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
 		return

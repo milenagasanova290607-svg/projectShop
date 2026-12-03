@@ -9,6 +9,7 @@ import (
 	"projectShop/auth"
 	"projectShop/database"
 	"projectShop/models"
+	"projectShop/templates"
 
 	"gorm.io/gorm"
 )
@@ -17,7 +18,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
 
 	if r.Method == http.MethodGet {
-		http.ServeFile(w, r, "templates/register.html")
+		http.ServeFileFS(w, r, templates.Files, "register.html")
 		return
 	}
 
@@ -88,7 +89,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println(r.Method, r.URL.Path)
 
 	if r.Method == http.MethodGet {
-		http.ServeFile(w, r, "templates/login.html")
+		http.ServeFileFS(w, r, templates.Files, "login.html")
 		return
 	}
 

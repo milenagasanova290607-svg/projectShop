@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"projectShop/database"
+	"projectShop/templates"
 )
 
 func ProductsHandler(w http.ResponseWriter, r *http.Request) {
@@ -18,7 +19,7 @@ func ProductsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl, err := template.ParseFiles("templates/products.html")
+	tmpl, err := template.ParseFS(templates.Files, "admin.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
 		return

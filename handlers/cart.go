@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"projectShop/auth"
+	"projectShop/templates"
 	"strconv"
 
 	"projectShop/database"
@@ -136,7 +137,7 @@ func CartHandler(w http.ResponseWriter, r *http.Request) {
 		Total:     total,
 	}
 
-	tmpl, err := template.ParseFiles("templates/cart.html")
+	tmpl, err := template.ParseFS(templates.Files, "cart.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
 		return
