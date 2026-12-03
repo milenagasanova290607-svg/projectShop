@@ -31,6 +31,7 @@ func main() {
 	http.HandleFunc("/cart/update", middleware.RequireRole("client", handlers.UpdateCartHandler))
 	http.HandleFunc("/cart/checkout", middleware.RequireRole("client", handlers.CheckoutHandler))
 	http.HandleFunc("/api/products", handlers.ProductsAPIHandler)
+	http.HandleFunc("/metrics", handlers.MetricsHandler)
 	http.HandleFunc("/admin", middleware.RequireRole("admin", handlers.AdminHandler))
 	http.HandleFunc("/admin/products/add", middleware.RequireRole("admin", handlers.AddProductHandler))
 	http.HandleFunc("/admin/products/delete", middleware.RequireRole("admin", handlers.DeleteProductHandler))
@@ -46,7 +47,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:    "localhost:8080",
-		Handler: middleware.Logging(protection.Handler(http.DefaultServeMux)),
+		Handler: middleware.Metrics(middleware.Logging(protection.Handler(http.DefaultServeMux))),
 	}
 
 	ctx, stop := signal.NotifyContext(
