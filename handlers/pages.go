@@ -26,7 +26,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	user, err := auth.GetCurrentUser(r)
 
-	ctx, cancel := context.WithTimeout(r.Context(), 1*time.Nanosecond)
+	ctx, cancel := context.WithTimeout(r.Context(), 7*time.Second)
 	defer cancel()
 
 	currencyChan := make(chan APIResult)

@@ -12,11 +12,15 @@ import (
 	"projectShop/database"
 	"projectShop/handlers"
 	"projectShop/middleware"
+
+	"projectShop/models"
 )
 
 func main() {
 	database.ConnectDB()
 	database.BeginProducts()
+
+	models.ShowType(models.Product{})
 
 	http.HandleFunc("/", handlers.HomeHandler)
 	http.HandleFunc("/products", handlers.ProductsHandler)
