@@ -21,6 +21,7 @@ func main() {
 	database.BeginProducts()
 
 	models.ShowType(models.Product{})
+	log.Println("Версия магазина:", models.GetShopVersion())
 
 	http.HandleFunc("/", handlers.HomeHandler)
 	http.HandleFunc("/products", handlers.ProductsHandler)
