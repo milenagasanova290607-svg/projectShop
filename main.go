@@ -14,6 +14,8 @@ import (
 	"projectShop/middleware"
 
 	"projectShop/models"
+
+	"projectShop/templates"
 )
 
 func main() {
@@ -43,6 +45,10 @@ func main() {
 	http.HandleFunc("/admin/purchases", middleware.RequireRole("admin", handlers.AdminPurchasesHandler))
 	http.HandleFunc("/admin/purchases/update", middleware.RequireRole("admin", handlers.AdminUpdatePurchaseHandler))
 	http.HandleFunc("/admin/purchases/add", middleware.RequireRole("admin", handlers.AdminAddPurchaseHandler))
+
+	http.HandleFunc("/style.css", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, templates.Files, "style.css")
+	})
 
 	log.Println("Запуск сервера: http://localhost:8080")
 

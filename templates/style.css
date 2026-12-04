@@ -1,0 +1,50 @@
+body {
+    background: white;
+    color: black;
+    margin: 20px;
+}
+
+header {
+    border-bottom: 2px solid #d8c5eb;
+    padding-bottom: 10px;
+}
+
+nav a {
+    margin-right: 15px;
+}
+
+a {
+    color: #80619e;
+}
+
+button {
+    background: #e5d9f2;
+    color: black;
+    border: 1px solid #c5afd9;
+    border-radius: 4px;
+    padding: 5px 12px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #d8c5eb;
+}
+
+input {
+    border: 1px solid #c5afd9;
+    border-radius: 3px;
+    padding: 5px;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+th {
+    background: #f0e8f7;
+}
+
+th, td {
+    border: 1px solid #d8c5eb;
+    padding: 8px;
+}
