@@ -18,7 +18,7 @@ func AdminHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl, err := template.ParseFS(templates.Files, "edit.html")
+	tmpl, err := template.ParseFS(templates.Files, "admin.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
 		return
@@ -142,7 +142,7 @@ func EditProductHandler(w http.ResponseWriter, r *http.Request) {
 
 	models.PrintInfo(product)
 
-	tmpl, err := template.ParseFiles("templates/edit.html")
+	tmpl, err := template.ParseFS(templates.Files, "edit.html")
 	if err != nil {
 		log.Println("Ошибка загрузки страницы", err)
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)

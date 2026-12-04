@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление покупками</title>
+</head>
+<body>
+    <header>
+        <h1>Управление покупками</h1>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/admin">Управление товарами</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Список покупок</h2>
+
+        <table border="1">
+            <tr>
+                <th>ID</th>
+                <th>Покупатель</th>
+                <th>Товар</th>
+                <th>Количество</th>
+                <th>Цена за единицу</th>
+                <th>Статус</th>
+            </tr>
+
+            {{range .}}
+            <tr>
+                <td>{{.ID}}</td>
+                <td>{{.User.Name}}</td>
+                <td>{{.Product.Name}}</td>
+                <td>{{.Quantity}}</td>
+                <td>{{.Price}} руб.</td>
+                <td>{{.Status}}</td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="6">Покупок пока нет</td>
+            </tr>
+            {{end}}
+        </table>
+    </main>
+</body>
+</html>
