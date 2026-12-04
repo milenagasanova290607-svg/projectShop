@@ -124,3 +124,11 @@ func Checkout(userID models.ID) error {
 		return nil
 	})
 }
+
+func GetPurchases() ([]models.Purchase, error) {
+	var purchases []models.Purchase
+	result := db.Preload("Product").Preload("User").Find(&purchases)
+
+	return purchases, result.Error
+
+}
