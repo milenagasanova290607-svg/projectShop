@@ -42,6 +42,7 @@ func main() {
 	http.HandleFunc("/logout", handlers.LogoutHandler)
 	http.HandleFunc("/admin/purchases", middleware.RequireRole("admin", handlers.AdminPurchasesHandler))
 	http.HandleFunc("/admin/purchases/update", middleware.RequireRole("admin", handlers.AdminUpdatePurchaseHandler))
+	http.HandleFunc("/admin/purchases/add", middleware.RequireRole("admin", handlers.AdminAddPurchaseHandler))
 
 	log.Println("Запуск сервера: http://localhost:8080")
 

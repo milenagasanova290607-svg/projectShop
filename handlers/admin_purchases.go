@@ -80,3 +80,39 @@ func AdminUpdatePurchaseHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println("Изменена покупка с ID:", id)
 	http.Redirect(w, r, "/admin/purchases", http.StatusSeeOther)
 }
+
+func AdminAddPurchaseHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", http.MethodPost)
+		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, err := strconv.Atoi(r.FormValue("user_id"))
+	if err != nil || userID <= 0 {
+		http.Error(w, "Некорректный ID покупателя", http.StatusBadRequest)
+		return
+	}
+
+	productID, err := strconv.Atoi(r.FormValue("product_id"))
+	if err != nil || productID <= 0 {
+		http.Error(w, "Некорректный ID товара", http.StatusBadRequest)
+		return
+	}
+
+	quantity, err := strconv.Atoi(r.FormValue("quantity"))
+	if err != nil || quantity <= 0 {
+		http.Error(w, "Некорректное количество", http.StatusBadRequest)
+		return
+	}
+
+	err = database.AdminAddPurchase(userID, productID, quantity)
+	if err != nil {
+		log.Println("Ошибка добавления покупки:", err)
+		http.Error(w, "Не удалось добавить покупку", http.StatusBadRequest)
+		return
+	}
+
+	log.Println("Администратор добавил покупку")
+	http.Redirect(w, r, "/admin/purchases", http.StatusSeeOther)
+}

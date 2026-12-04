@@ -159,3 +159,33 @@ func AdminUpdatePurchase(id models.ID, quantity int) error {
 
 	return nil
 }
+
+func AdminAddPurchase(userID models.ID, productID models.ID, quantity int) error {
+	user, err := GetUserByID(userID)
+	if err != nil {
+		return err
+	}
+
+	if user.Role != "client" {
+		return errors.New("Пользователь не является клиентом")
+	}
+
+	product, err := GetProductByID(productID)
+	if err != nil {
+		return err
+	}
+
+	if quantity <= 0 || quantity > product.Quantity {
+		return ErrNotEnoughStock
+	}
+
+	purchase := models.Purchase{
+		UserID:    userID,
+		ProductID: productID,
+		Quantity:  quantity,
+		Price:     product.Price,
+		Status:    "cart",
+	}
+
+	return AddPurchase(&purchase)
+}
