@@ -37,6 +37,7 @@
                 <th>Количество</th>
                 <th>Цена за единицу</th>
                 <th>Статус</th>
+                <th>Действия</th>
             </tr>
 
             {{range .}}
@@ -57,10 +58,20 @@
                 </td>
                 <td>{{.Price}} руб.</td>
                 <td>{{.Status}}</td>
+                <td>
+    {{if eq .Status "cart"}}
+    <form action="/admin/purchases/delete" method="POST">
+        <input type="hidden" name="id" value="{{.ID}}">
+        <button type="submit">Удалить</button>
+    </form>
+    {{else}}
+    Оформлена
+    {{end}}
+</td>
             </tr>
             {{else}}
             <tr>
-                <td colspan="6">Покупок пока нет</td>
+                <td colspan="7">Покупок пока нет</td>
             </tr>
             {{end}}
         </table>

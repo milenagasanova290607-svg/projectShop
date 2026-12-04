@@ -45,17 +45,22 @@ func main() {
 	http.HandleFunc("/admin/purchases", middleware.RequireRole("admin", handlers.AdminPurchasesHandler))
 	http.HandleFunc("/admin/purchases/update", middleware.RequireRole("admin", handlers.AdminUpdatePurchaseHandler))
 	http.HandleFunc("/admin/purchases/add", middleware.RequireRole("admin", handlers.AdminAddPurchaseHandler))
+	http.HandleFunc("/admin/purchases/delete", middleware.RequireRole("admin", handlers.AdminDeletePurchaseHandler))
 
 	http.HandleFunc("/style.css", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, templates.Files, "style.css")
 	})
 
-	log.Println("Запуск сервера: http://localhost:8080")
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	log.Println("Запуск сервера: http://localhost:" + port)
 
 	protection := http.NewCrossOriginProtection()
-
 	server := &http.Server{
-		Addr:    "localhost:8080",
+		Addr:    ":" + port,
 		Handler: middleware.Metrics(middleware.Logging(protection.Handler(http.DefaultServeMux))),
 	}
 

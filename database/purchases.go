@@ -189,3 +189,18 @@ func AdminAddPurchase(userID models.ID, productID models.ID, quantity int) error
 
 	return AddPurchase(&purchase)
 }
+
+func AdminDeletePurchase(id models.ID) error {
+	result := db.Where("id = ? AND status = ?", id, "cart").
+		Delete(&models.Purchase{})
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
+}
