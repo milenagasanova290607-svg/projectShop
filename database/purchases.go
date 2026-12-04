@@ -132,3 +132,30 @@ func GetPurchases() ([]models.Purchase, error) {
 	return purchases, result.Error
 
 }
+
+func AdminUpdatePurchase(id models.ID, quantity int) error {
+	var purchase models.Purchase
+
+	result := db.Preload("Product").Where("id = ? AND status = ?", id, "cart").First(&purchase)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if quantity <= 0 || quantity > purchase.Product.Quantity {
+		return ErrNotEnoughStock
+	}
+
+	result = db.Model(&models.Purchase{}).
+		Where("id = ? AND status = ?", id, "cart").
+		Update("quantity", quantity)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
+}

@@ -31,7 +31,17 @@
                 <td>{{.ID}}</td>
                 <td>{{.User.Name}}</td>
                 <td>{{.Product.Name}}</td>
-                <td>{{.Quantity}}</td>
+                <td>
+                    {{if eq .Status "cart"}}
+                    <form action="/admin/purchases/update" method="POST">
+                        <input type="hidden" name="id" value="{{.ID}}">
+                        <input type="number" name="quantity" value="{{.Quantity}}" min="1" max="{{.Product.Quantity}}" required>
+                        <button type="submit">Изменить</button>
+                    </form>
+                    {{else}}
+                    {{.Quantity}}
+                    {{end}}
+                </td>
                 <td>{{.Price}} руб.</td>
                 <td>{{.Status}}</td>
             </tr>

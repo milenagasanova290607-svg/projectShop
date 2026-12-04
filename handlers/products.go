@@ -17,7 +17,7 @@ func ProductsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl, err := template.ParseFS(templates.Files, "admin.html")
+	tmpl, err := template.ParseFS(templates.Files, "products.html")
 	if err != nil {
 		http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
 		return
